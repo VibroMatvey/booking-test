@@ -1,0 +1,212 @@
+openapi: 3.0.3
+info:
+  title: Booking API
+  version: 1.0.0
+  description: API для управления бронированиями и слотами.
+servers:
+  - url: http://127.0.0.1:8000/api
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Slot:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        booking_id:
+          type: integer
+          example: 1
+        start_time:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:00:00"
+        end_time:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+    SlotInput:
+      type: object
+      required:
+        - start_time
+        - end_time
+      properties:
+        start_time:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:00:00"
+        end_time:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        user_id:
+          type: integer
+          example: 12
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-02-19T20:30:00"
+    BookingInput:
+      type: object
+      properties:
+        slots:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/SlotInput'
+
+security:
+  - BearerAuth: []
+
+paths:
+  /bookings:
+    get:
+      summary: Получить список бронирований пользователя
+      tags:
+        - Bookings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Список бронирований
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+    post:
+      summary: Создать новое бронирование
+      tags:
+        - Bookings
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingInput'
+      responses:
+        '201':
+          description: Бронирование создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '422':
+          description: Конфликт времени
+  /bookings/{booking}:
+    delete:
+      summary: Удалить бронирование
+      tags:
+        - Bookings
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: booking
+          required: true
+          schema:
+            type: integer
+          description: ID бронирования
+      responses:
+        '204':
+          description: Успешно удалено
+        '403':
+          description: Доступ запрещён
+
+  /bookings/{booking}/slots:
+    post:
+      summary: Добавить слот в бронирование
+      tags:
+        - Booking Slots
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: booking
+          required: true
+          schema:
+            type: integer
+          description: ID бронирования
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlotInput'
+      responses:
+        '201':
+          description: Слот создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slot'
+        '422':
+          description: Конфликт времени
+        '403':
+          description: Доступ запрещён
+
+  /bookings/{booking}/slots/{slot}:
+    patch:
+      summary: Обновить слот
+      tags:
+        - Booking Slots
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: booking
+          required: true
+          schema:
+            type: integer
+          description: ID бронирования
+        - in: path
+          name: slot
+          required: true
+          schema:
+            type: integer
+          description: ID слота
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlotInput'
+      responses:
+        '201':
+          description: Слот обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Slot'
+        '422':
+          description: Конфликт времени
+        '403':
+          description: Доступ запрещён
